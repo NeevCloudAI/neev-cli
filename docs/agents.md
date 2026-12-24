@@ -12,7 +12,7 @@ specific to agents.
 | --- | --- |
 | [Create and manage agents](#create-and-manage-agents) | `agent create / get / describe / update / pause / resume / delete` |
 | [Agent templates](#agent-templates) | `agent template get` |
-| [Work inside an agent](#work-inside-an-agent) | `agent exec`, `agent fs` |
+| [Work inside an agent](#work-inside-an-agent) | `agent exec`, `agent fs`, `agent computer` |
 | [Network access](#network-access) | `agent egress get`, `agent update --allow-add` |
 | [Preview URLs](#preview-urls) | `agent port create / get / delete` |
 | [SSH and Claude Desktop](#ssh-and-claude-desktop) | `agent ssh-config`, `agent proxy` |
@@ -60,7 +60,9 @@ neev-cli agent fs download coder /workspace/app ./app
 ```
 
 `exec` and `fs` work exactly as they do for a sandbox; see
-[Commands](./sandboxes.md#commands) and [Files](./sandboxes.md#files).
+[Commands](./sandboxes.md#commands) and [Files](./sandboxes.md#files). An agent whose
+sandbox has a desktop takes `neev-cli agent computer` the same way; see
+[Computer use](./sandboxes.md#computer-use).
 
 ## Network access
 

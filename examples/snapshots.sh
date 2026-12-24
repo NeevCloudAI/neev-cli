@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Snapshots: capture a sandbox, roll it back after a change, fork its current state
-# into a new sandbox, and restore the snapshot into another new sandbox.
+# Snapshots: capture a sandbox (in full, and files only), roll it back after a change,
+# fork its current state into a new sandbox, and restore the snapshot into another new sandbox.
 #
 # Prerequisite: ./examples/quickstart.sh <org> <project>
 # Requires: jq
@@ -20,6 +20,9 @@ echo "Capturing a snapshot…"
 SNAPSHOT=$(neev-cli sandbox snapshot create "$NAME" --name v1 -o json | jq -r '.id')
 until [ "$(neev-cli sandbox snapshot show "$SNAPSHOT" -o json | jq -r '.status')" = "Ready" ]; do sleep 2; done
 neev-cli sandbox snapshot get "$NAME"
+
+echo "Capturing a filesystem-only snapshot (/workspace, no process memory)…"
+neev-cli sandbox snapshot create "$NAME" --name files-only --filesystem
 
 echo "Changing the sandbox, then rolling it back…"
 echo "v2" | neev-cli sandbox fs write "$NAME" version.txt --in -

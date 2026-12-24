@@ -14,6 +14,7 @@ information in your terminal.
   - [Sandbox lifecycle](#sandbox-lifecycle): `create`, `get`, `describe`, `update`, `pause`, `resume`, `delete`
   - [`sandbox template get`](#sandbox-template-get)
   - [`sandbox exec`](#sandbox-exec)
+  - [`sandbox computer`](#sandbox-computer): `status`, `screenshot`, `click`, `move`, `type`, `key`
   - [`sandbox fs`](#sandbox-fs): `read`, `write`, `get`, `upload`, `download`
   - [`sandbox port`](#sandbox-port): `create`, `get`, `delete`
   - [`sandbox egress get`](#sandbox-egress-get)
@@ -93,6 +94,7 @@ neev-cli sandbox create --name NAME [flags]
 | `--label KEY=VALUE` | Label (repeatable, up to 16). Find sandboxes by label with `get -l` |
 | `--allow HOST[:PORT]` | Allow outbound traffic to a host (repeatable). See [host formats](#host-formats) |
 | `--allow-internet` | Allow outbound traffic to any host |
+| `--desktop` | Give the sandbox a desktop for [computer use](#sandbox-computer); needs at least 2 GB of memory |
 | `--region REGION` | Region. Omit for the default |
 | `--wait`, `--timeout` | Wait until the sandbox is Ready |
 | `-f, --filename PATH` | Full request body as JSON |
@@ -254,6 +256,38 @@ cat input.csv | neev-cli sandbox exec web --stdin - -- python3 process.py
 To keep a server running after `exec` returns, start it in the background:
 `-- sh -c 'nohup python3 -m http.server 3000 >/dev/null 2>&1 &'`.
 
+### sandbox computer
+
+Drive the desktop of a sandbox created with `--desktop`. Coordinates are display pixels;
+`computer status` reports the display size.
+
+| Command | What it does |
+| --- | --- |
+| `sandbox computer status NAME` | Show whether the desktop is up, and its size |
+| `sandbox computer screenshot NAME [--out FILE]` | Save a screenshot (default `screenshot.png`) |
+| `sandbox computer click NAME --x X --y Y` | Click at a point |
+| `sandbox computer move NAME --x X --y Y` | Move the pointer |
+| `sandbox computer type NAME TEXT` | Type text into whatever has focus (or `--text TEXT`) |
+| `sandbox computer key NAME KEY` | Press a key or combination, such as `enter` or `ctrl+a` |
+
+| Flag | On | Description |
+| --- | --- | --- |
+| `--format png\|jpeg`, `--quality N` | `screenshot` | Image format (PNG by default) and JPEG quality, 1 to 100 |
+| `--scale-to xga\|wxga`, `--max-long-edge N` | `screenshot`, `click`, `move` | Shrink the screenshot; on `click` and `move`, `--x` and `--y` are in such a screenshot's pixels |
+| `--button left\|right\|middle`, `--double` | `click` | Mouse button, and double-click |
+| `--screenshot-out FILE` | `click`, `move`, `type`, `key` | Also save the screen after the action (`.png`, or `.jpg` for JPEG) |
+
+```sh
+neev-cli sandbox computer status ui
+neev-cli sandbox computer screenshot ui --out page.jpg --format jpeg --quality 60
+neev-cli sandbox computer click ui --x 512 --y 288 --scale-to xga
+neev-cli sandbox computer click ui --x 10 --y 10 --button right --double
+neev-cli sandbox computer type ui "hello world"
+neev-cli sandbox computer key ui ctrl+a --screenshot-out after.png
+```
+
+On a sandbox without a desktop, every command fails with "computer use is not enabled".
+
 ### sandbox fs
 
 Read and write files in a sandbox. Paths are relative to `/workspace`, or absolute inside
@@ -410,7 +444,7 @@ A snapshot captures a sandbox's files and the memory of its running processes. I
 
 | Command | What it does |
 | --- | --- |
-| `sandbox snapshot create NAME [--name LABEL]` | Capture a snapshot |
+| `sandbox snapshot create NAME [--name LABEL] [--filesystem]` | Capture a snapshot. `--filesystem` (or `--type filesystem`) captures only `/workspace`, without process memory, and can be restored onto any image |
 | `sandbox snapshot get NAME [--limit N] [--page N]` | List a sandbox's snapshots |
 | `sandbox snapshot show SNAPSHOT_ID` | Show one snapshot |
 | `sandbox snapshot delete SNAPSHOT_ID... [--yes]` | Delete snapshots |
@@ -485,6 +519,7 @@ section covers only what differs.
 | `agent get / describe / pause / resume / delete` | [Sandbox lifecycle](#sandbox-lifecycle) |
 | `agent update` | [`sandbox update`](#sandbox-update), including `--allow-add` and `--allow-remove` |
 | `agent exec` | [`sandbox exec`](#sandbox-exec) |
+| `agent computer status / screenshot / click / move / type / key` | [`sandbox computer`](#sandbox-computer), for an agent whose sandbox has a desktop |
 | `agent fs read / write / get / upload / download` | [`sandbox fs`](#sandbox-fs) |
 | `agent port create / get / delete` | [`sandbox port`](#sandbox-port) |
 | `agent egress get` | [`sandbox egress get`](#sandbox-egress-get) |
@@ -561,7 +596,10 @@ neev-cli airuntime create --name NAME --region REGION --template-id ID \
 | `--plan-id ID` | Pricing plan. See `billing products get` |
 | `--gpu-count N` | Number of GPUs |
 | `--ssh-key KEY` | SSH public key to install (repeatable) |
-| `-f, --filename PATH` | Full request body as JSON, for storage, environment variables and other settings |
+| `--storage-gb N` | Size in GB of a new network volume |
+| `--volume-id ID` | Existing network volume to use instead of a new one |
+| `--persist-root-filesystem` | Keep files, installed packages and configuration across stop and start. On-demand plans only, and can't be changed later; the runtime is deleted with its saved files after 7 days stopped |
+| `-f, --filename PATH` | Full request body as JSON, for environment variables and other settings |
 
 ```sh
 neev-cli airuntime create --name notebook --region <region> \
@@ -577,6 +615,30 @@ neev-cli airuntime get                       # list
 neev-cli airuntime get <airuntime-id>
 neev-cli airuntime metrics <airuntime-id>    # utilization
 neev-cli airuntime delete <airuntime-id> --yes
+```
+
+### airuntime start, stop
+
+Stop an on-demand runtime to release its GPU, and start it again later on a new one.
+Compute charges stop once it is `Stopped` and resume once it is `Running`; network storage,
+configuration and exposed ports are kept, and its public IP address may change.
+
+| Command | What it does |
+| --- | --- |
+| `airuntime stop ID... [--wait]` | Stop runtimes. Files outside the storage mount are lost, unless the runtime was created with `--persist-root-filesystem`, which saves them first |
+| `airuntime start ID... [--wait]` | Start runtimes that are Stopped, Killed or Preempted; one created with `--persist-root-filesystem` gets back its saved files |
+
+| Flag | Description |
+| --- | --- |
+| `--wait` | Wait until it is Stopped (or Running), and fail with the reason if it ends up anywhere else |
+| `--force-stop` | Stop without saving the files (runtimes created with `--persist-root-filesystem` only). Use it when a stop can't save them and the runtime stays Running |
+| `--force-start` | Start without restoring the saved files, and permanently delete the saved copy (runtimes created with `--persist-root-filesystem` only). Use it when a start can't restore them |
+| `-y, --yes` | Skip the confirmation prompt of `--force-stop` or `--force-start` |
+
+```sh
+neev-cli airuntime stop <airuntime-id> --wait
+neev-cli airuntime start <airuntime-id> --wait
+neev-cli airuntime stop <airuntime-id> --force-stop --yes   # stop without saving the files
 ```
 
 ### airuntime template get

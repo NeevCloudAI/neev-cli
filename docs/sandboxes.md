@@ -10,11 +10,12 @@ addresses a sandbox by the name you gave it.
 | [Templates](#templates) | `sandbox template get` |
 | [Commands](#commands) | `sandbox exec` |
 | [Files](#files) | `sandbox fs read / write / get / upload / download` |
+| [Computer use](#computer-use) | `sandbox create --desktop`, `sandbox computer status / screenshot / click / move / type / key` |
 | [Preview URLs](#preview-urls) | `sandbox port create / get / delete` |
 | [Network egress](#network-egress) | `sandbox create --allow`, `sandbox update --allow-add`, `sandbox egress get` |
 | [Reach private hosts](#reach-private-hosts) | `sandbox proxy` |
 | [SSH](#ssh) | `sandbox ssh-config write / get / delete` |
-| [Snapshots, fork and rollback](#snapshots-fork-and-rollback) | `sandbox snapshot`, `sandbox fork`, `sandbox rollback` |
+| [Snapshots, fork and rollback](#snapshots-fork-and-rollback) | `sandbox snapshot` (`--filesystem` for files only), `sandbox fork`, `sandbox rollback` |
 | [Labels](#labels) | `sandbox create --label`, `sandbox get -l` |
 | [Metrics](#metrics) | `sandbox metrics` |
 
@@ -103,6 +104,28 @@ neev-cli sandbox fs download web /workspace/out ./out # and back out
 connection drops.
 
 See [reference](./command-reference.md#sandbox-fs)
+
+## Computer use
+
+A sandbox created with `--desktop` has a screen its apps draw on. Take screenshots and
+drive the mouse and keyboard from your machine. A desktop needs at least 2 GB of memory;
+the Playwright template has one by default.
+
+```sh
+neev-cli sandbox create --name ui --template-id sb-ubuntu-26-04-playwright --desktop --memory-gb 2 --wait
+neev-cli sandbox computer status ui                       # is the desktop up, and its size
+neev-cli sandbox computer screenshot ui --out screen.png
+neev-cli sandbox computer click ui --x 640 --y 360
+neev-cli sandbox computer type ui "hello world"
+neev-cli sandbox computer key ui enter
+```
+
+Coordinates are display pixels. To click on a smaller screenshot, take it with
+`--scale-to xga` (or `--max-long-edge N`) and pass the same flag to `click` and `move`.
+`click`, `move`, `type` and `key` take `--screenshot-out FILE` to save the screen after
+the action.
+
+See [reference](./command-reference.md#sandbox-computer)
 
 ## Preview URLs
 
@@ -204,6 +227,9 @@ neev-cli sandbox rollback web --snapshot <snapshot-id> --wait   # back to the sn
 neev-cli sandbox fork web --as web-copy --wait           # a new sandbox from the current state
 neev-cli sandbox create --name web-restored --restore <snapshot-id> --wait
 ```
+
+Add `--filesystem` to `snapshot create` to capture only `/workspace`, without process
+memory: such a snapshot can be restored onto any image.
 
 Deleting a sandbox deletes its snapshots too. To keep a state, restore it into a new
 sandbox first.
