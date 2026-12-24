@@ -82,9 +82,10 @@ Working with a coding agent? Paste one of the prompts in
 | Account | Organizations, projects and pricing | `neev-cli org`, `project`, `billing` | [Account](./docs/account.md) |
 
 **What you can do with a sandbox:** run commands and interactive shells, move files and
-whole directories, serve an app at a public preview URL, control which hosts it can
-reach, connect over SSH, reach hosts behind your VPN, snapshot, fork and roll back, and
-read its metrics. The [Sandboxes guide](./docs/sandboxes.md) covers each one.
+whole directories, see and drive its desktop, serve an app at a public preview URL,
+control which hosts it can reach, connect over SSH, reach hosts behind your VPN,
+snapshot, fork and roll back, and read its metrics. The
+[Sandboxes guide](./docs/sandboxes.md) covers each one.
 
 ## Documentation
 

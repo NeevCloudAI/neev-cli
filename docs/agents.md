@@ -12,7 +12,7 @@ specific to agents.
 | --- | --- |
 | [Create and manage agents](#create-and-manage-agents) | `agent create / get / describe / update / pause / resume / delete` |
 | [Agent templates](#agent-templates) | `agent template get` |
-| [Work inside an agent](#work-inside-an-agent) | `agent exec`, `agent fs` |
+| [Work inside an agent](#work-inside-an-agent) | `agent exec`, `agent fs`, `agent computer` |
 | [Network access](#network-access) | `agent egress get`, `agent update --allow-add` |
 | [Preview URLs](#preview-urls) | `agent port create / get / delete` |
 | [SSH and Claude Desktop](#ssh-and-claude-desktop) | `agent ssh-config`, `agent proxy` |
