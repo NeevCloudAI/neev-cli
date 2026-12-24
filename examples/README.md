@@ -9,8 +9,9 @@ them when it finishes, even if a step fails.
 | [`sandbox.sh`](./sandbox.sh) | Create a sandbox, run commands, copy files in and out, read metrics, pause and resume |
 | [`networking.sh`](./networking.sh) | Serve an app at a public preview URL, and allow or block outbound hosts |
 | [`snapshots.sh`](./snapshots.sh) | Snapshot a sandbox, roll it back, fork it, and restore the snapshot into a new sandbox |
+| [`computer.sh`](./computer.sh) | Create a sandbox with a desktop, take screenshots, click, type and press keys |
 | [`agent.sh`](./agent.sh) | Create a Claude Code agent, work inside it, resize, pause and resume it |
-| [`airuntime.sh`](./airuntime.sh) | Create a GPU runtime from a request file, inspect it, read its metrics |
+| [`airuntime.sh`](./airuntime.sh) | Create a GPU runtime from a request file, inspect it, read its metrics, stop and start it |
 | [`account.sh`](./account.sh) | List organizations, projects, prices and saved contexts |
 
 ## Setup
@@ -33,6 +34,7 @@ or sign in and run `neev-cli context get`.
 ./examples/sandbox.sh
 ./examples/networking.sh
 ./examples/snapshots.sh
+./examples/computer.sh
 ./examples/agent.sh            # AGENT_TEMPLATE=codex-cli to try another agent
 ./examples/account.sh
 ```
