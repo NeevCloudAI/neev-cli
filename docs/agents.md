@@ -60,7 +60,9 @@ neev-cli agent fs download coder /workspace/app ./app
 ```
 
 `exec` and `fs` work exactly as they do for a sandbox; see
-[Commands](./sandboxes.md#commands) and [Files](./sandboxes.md#files).
+[Commands](./sandboxes.md#commands) and [Files](./sandboxes.md#files). An agent whose
+sandbox has a desktop takes `neev-cli agent computer` the same way; see
+[Computer use](./sandboxes.md#computer-use).
 
 ## Network access
 

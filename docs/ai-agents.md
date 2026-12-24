@@ -207,6 +207,18 @@ neev-cli sandbox fork task-4821 --as task-4821-alt --wait                     # 
 
 Deleting a sandbox deletes its snapshots too.
 
+**Computer use.** Only a sandbox created with `--desktop` (at least 2 GB of memory) has a
+screen. Take a screenshot before each action to see where to click:
+
+```sh
+neev-cli sandbox create --name ui-4821 --template-id sb-ubuntu-26-04-playwright --desktop --memory-gb 2 --wait -o json
+neev-cli sandbox computer status ui-4821 -o json                  # wait for "ready": true
+neev-cli sandbox computer screenshot ui-4821 --out screen.png --scale-to xga
+neev-cli sandbox computer click ui-4821 --x 512 --y 300 --scale-to xga --screenshot-out after.png
+neev-cli sandbox computer type ui-4821 "hello"
+neev-cli sandbox computer key ui-4821 enter
+```
+
 **Pause instead of delete** to keep files but stop paying for compute:
 `neev-cli sandbox pause task-4821 --wait`, and `resume … --wait` later.
 
@@ -246,8 +258,13 @@ neev-cli billing products get -o json
 neev-cli airuntime create --name notebook --region <region> --template-id <tpl-id> \
   --gpu-config-id <gpu-config-id> --plan-id <plan-id> --gpu-count 1 -o json   # .id
 neev-cli airuntime get <airuntime-id> -o json
+neev-cli airuntime stop <airuntime-id> --wait    # on-demand only; compute charges stop
+neev-cli airuntime start <airuntime-id> --wait
 neev-cli airuntime delete <airuntime-id> --yes
 ```
+
+Never pass `--force-stop` or `--force-start` without the user's approval: they lose the
+saved files of a runtime created with `--persist-root-filesystem`.
 
 AI runtimes are addressed by ID, not name, and need the Personal Access Token.
 
