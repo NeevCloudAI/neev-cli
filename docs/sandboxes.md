@@ -10,11 +10,12 @@ addresses a sandbox by the name you gave it.
 | [Templates](#templates) | `sandbox template get` |
 | [Commands](#commands) | `sandbox exec` |
 | [Files](#files) | `sandbox fs read / write / get / upload / download` |
+| [Computer use](#computer-use) | `sandbox create --desktop`, `sandbox computer status / screenshot / click / move / type / key` |
 | [Preview URLs](#preview-urls) | `sandbox port create / get / delete` |
 | [Network egress](#network-egress) | `sandbox create --allow`, `sandbox update --allow-add`, `sandbox egress get` |
 | [Reach private hosts](#reach-private-hosts) | `sandbox proxy` |
 | [SSH](#ssh) | `sandbox ssh-config write / get / delete` |
-| [Snapshots, fork and rollback](#snapshots-fork-and-rollback) | `sandbox snapshot`, `sandbox fork`, `sandbox rollback` |
+| [Snapshots, fork and rollback](#snapshots-fork-and-rollback) | `sandbox snapshot` (`--filesystem` for files only), `sandbox fork`, `sandbox rollback` |
 | [Labels](#labels) | `sandbox create --label`, `sandbox get -l` |
 | [Metrics](#metrics) | `sandbox metrics` |
 

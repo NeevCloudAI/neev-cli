@@ -6,8 +6,8 @@ runtime template on a pricing plan you choose. AI runtimes are addressed by ID.
 | Capability | Commands |
 | --- | --- |
 | [Choose a template and plan](#choose-a-template-and-plan) | `airuntime template get`, `billing products get` |
-| [Create a runtime](#create-a-runtime) | `airuntime create` |
-| [Manage runtimes](#manage-runtimes) | `airuntime get / metrics / delete` |
+| [Create a runtime](#create-a-runtime) | `airuntime create` (`--persist-root-filesystem` to keep files across stop and start) |
+| [Manage runtimes](#manage-runtimes) | `airuntime get / metrics / stop / start / delete` |
 
 ## Choose a template and plan
 
